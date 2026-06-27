@@ -1,0 +1,28 @@
+{
+	"title": "OBS Deck",
+	"columns": 3,
+	"buttons": [
+		{ "id": "scene-main", "label": "Main", "color": "#2d6cdf",
+		  "action": { "type": "scene", "name": "Main" } },
+		{ "id": "scene-brb", "label": "BRB", "color": "#a33b3b",
+		  "action": { "type": "scene", "name": "BRB" } },
+		{ "id": "scene-cam", "label": "Camera", "color": "#2f8f5b",
+		  "action": { "type": "scene", "name": "Camera" } },
+
+		{ "id": "mute-mic", "label": "Mute Mic", "color": "#3a4250",
+		  "action": { "type": "mute", "name": "Mic/Aux" } },
+		{ "id": "toggle-cam", "label": "Toggle Cam", "color": "#3a4250",
+		  "action": { "type": "toggle_source", "name": "Webcam" } },
+		{ "id": "record", "label": "Record", "color": "#7a3f8f",
+		  "action": { "type": "record", "value": "toggle" } },
+
+		{ "id": "stream", "label": "Stream", "color": "#b5562a",
+		  "action": { "type": "stream", "value": "toggle" } },
+		{ "id": "open-notes", "label": "Open Notes", "color": "#555c68",
+		  "action": { "type": "shell", "command": "open -a Notes" } },
+		{ "id": "ping-hook", "label": "Webhook", "color": "#555c68",
+		  "action": { "type": "http", "method": "POST",
+			      "url": "https://example.com/hook",
+			      "body": "{\"event\":\"deck\"}" } }
+	]
+}

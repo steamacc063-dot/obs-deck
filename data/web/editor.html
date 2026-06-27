@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>OBS Deck — Configure</title>
+	<link rel="stylesheet" href="style.css" />
+</head>
+<body class="editor">
+	<header>
+		<div>
+			<h1>Configure Deck</h1>
+			<div class="url"><a href="/">← back to deck</a></div>
+		</div>
+		<span id="status" class="status"></span>
+	</header>
+
+	<main class="form">
+		<section class="row2">
+			<label>Title
+				<input id="title" type="text" placeholder="OBS Deck" />
+			</label>
+			<label>Columns
+				<select id="columns">
+					<option>2</option><option>3</option>
+					<option>4</option><option>5</option>
+				</select>
+			</label>
+		</section>
+
+		<div id="buttons"></div>
+
+		<div class="actions-bar">
+			<button id="add" class="ghost">+ Add button</button>
+			<button id="save" class="primary">Save all</button>
+		</div>
+	</main>
+
+	<script src="editor.js"></script>
+</body>
+</html>
