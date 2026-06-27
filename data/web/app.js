@@ -1,63 +1,111 @@
 "use strict";
 
-const grid = document.getElementById("grid");
-const statusEl = document.getElementById("status");
-const titleEl = document.getElementById("title");
+// Deck page — kept deliberately old-Safari friendly (iOS 9 / Safari 9):
+// ES5 only, XMLHttpRequest instead of fetch, no arrow functions, no
+// template literals, no async/await, flexbox layout (no CSS grid).
+
+var grid = document.getElementById("grid");
+var statusEl = document.getElementById("status");
+var titleEl = document.getElementById("title");
+var columns = 3;
 
 function setStatus(text, ok) {
 	statusEl.textContent = text;
 	statusEl.style.color = ok ? "#5ad17a" : "#d1675a";
 }
 
-async function press(id, el) {
-	el.classList.add("flash");
-	try {
-		await fetch("/api/action", {
-			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({ id }),
-		});
-		setStatus("ok", true);
-	} catch (e) {
-		setStatus("action failed", false);
+// Minimal XHR helper. onOk gets the response text; onErr gets nothing.
+function request(method, url, body, onOk, onErr) {
+	var xhr = new XMLHttpRequest();
+	xhr.open(method, url, true);
+	if (body) {
+		xhr.setRequestHeader("Content-Type", "application/json");
 	}
-	setTimeout(() => el.classList.remove("flash"), 150);
+	xhr.onreadystatechange = function () {
+		if (xhr.readyState !== 4) {
+			return;
+		}
+		if (xhr.status >= 200 && xhr.status < 300) {
+			onOk(xhr.responseText);
+		} else {
+			onErr();
+		}
+	};
+	xhr.onerror = onErr;
+	xhr.send(body || null);
+}
+
+function press(id, el) {
+	el.className = "btn flash";
+	request(
+		"POST",
+		"/api/action",
+		JSON.stringify({ id: id }),
+		function () {
+			el.className = "btn";
+			setStatus("ok", true);
+		},
+		function () {
+			el.className = "btn";
+			setStatus("action failed", false);
+		}
+	);
+}
+
+function makeButton(b) {
+	var el = document.createElement("button");
+	el.className = "btn";
+	// Width is set here (not in CSS) so we don't depend on CSS grid.
+	el.style.width = "calc(" + 100 / columns + "% - 10px)";
+	el.appendChild(document.createTextNode(b.label || b.id || "?"));
+	if (b.color) {
+		el.style.background = b.color;
+	}
+	el.onclick = function () {
+		press(b.id, el);
+	};
+	return el;
 }
 
 function render(cfg) {
 	titleEl.textContent = cfg.title || "OBS Deck";
-	grid.style.setProperty("--cols", cfg.columns || 3);
+	columns = cfg.columns || 3;
 	grid.innerHTML = "";
 
-	const buttons = cfg.buttons || [];
-	if (buttons.length === 0) {
+	var buttons = cfg.buttons || [];
+	if (!buttons.length) {
 		grid.innerHTML =
-			'<div class="empty">No buttons. Edit buttons.json and pull to refresh.</div>';
+			'<div class="empty">No buttons yet. Configure on your computer, then reload.</div>';
 		return;
 	}
-
-	for (const b of buttons) {
-		const el = document.createElement("button");
-		el.className = "btn";
-		el.textContent = b.label || b.id || "?";
-		if (b.color) el.style.background = b.color;
-		el.addEventListener("click", () => press(b.id, el));
-		grid.appendChild(el);
+	for (var i = 0; i < buttons.length; i++) {
+		grid.appendChild(makeButton(buttons[i]));
 	}
 }
 
-async function load() {
-	try {
-		const res = await fetch("/api/config");
-		render(await res.json());
-		setStatus("ready", true);
-	} catch (e) {
-		setStatus("can't reach OBS", false);
-	}
+function load() {
+	request(
+		"GET",
+		"/api/config",
+		null,
+		function (text) {
+			try {
+				render(JSON.parse(text));
+				setStatus("ready", true);
+			} catch (e) {
+				setStatus("bad config", false);
+			}
+		},
+		function () {
+			setStatus("can't reach OBS", false);
+		}
+	);
 }
 
 load();
-// Re-fetch layout when the phone wakes / tab refocuses, so edits show up.
-document.addEventListener("visibilitychange", () => {
-	if (!document.hidden) load();
+// Reload the layout when the tab is refocused, so edits show up.
+document.addEventListener("visibilitychange", function () {
+	if (!document.hidden) {
+		load();
+	}
 });

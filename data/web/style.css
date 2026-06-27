@@ -11,16 +11,22 @@
 body {
 	margin: 0;
 	font-family: -apple-system, system-ui, sans-serif;
+	background: #14161a;
 	background: var(--bg);
+	color: #f2f4f8;
 	color: var(--text);
 	-webkit-tap-highlight-color: transparent;
 }
 
 header {
+	display: -webkit-flex;
 	display: flex;
+	-webkit-align-items: baseline;
 	align-items: baseline;
+	-webkit-justify-content: space-between;
 	justify-content: space-between;
 	padding: 14px 16px;
+	position: -webkit-sticky;
 	position: sticky;
 	top: 0;
 	background: var(--bg);
@@ -30,33 +36,51 @@ h1 { font-size: 18px; margin: 0; font-weight: 600; }
 .url { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .status { font-size: 12px; color: var(--muted); }
 
+/* Flexbox grid (no CSS grid / no flex gap — works on Safari 9).
+   Button width is set inline by app.js from the column count; the 5px
+   margins act as the gutter. */
 .grid {
-	display: grid;
-	grid-template-columns: repeat(var(--cols, 3), 1fr);
-	gap: 10px;
-	padding: 0 12px 24px;
+	display: -webkit-flex;
+	display: flex;
+	-webkit-flex-wrap: wrap;
+	flex-wrap: wrap;
+	padding: 0 7px 24px;
 }
 
 .btn {
+	box-sizing: border-box;
+	margin: 5px;
+	min-height: 92px;
 	border: none;
 	border-radius: 14px;
+	background: #1d2026;
 	background: var(--panel);
+	color: #f2f4f8;
 	color: var(--text);
-	aspect-ratio: 1 / 1;
 	font-size: 15px;
 	font-weight: 600;
+	display: -webkit-flex;
 	display: flex;
+	-webkit-align-items: center;
 	align-items: center;
+	-webkit-justify-content: center;
 	justify-content: center;
 	text-align: center;
 	padding: 8px;
 	cursor: pointer;
+	-webkit-transition: -webkit-transform .06s ease, -webkit-filter .06s ease;
 	transition: transform .06s ease, filter .06s ease;
+	-webkit-user-select: none;
 	user-select: none;
 }
 
-.btn:active { transform: scale(.94); filter: brightness(1.25); }
-.btn.flash { filter: brightness(1.6); }
+.btn:active {
+	-webkit-transform: scale(.94);
+	transform: scale(.94);
+	-webkit-filter: brightness(1.25);
+	filter: brightness(1.25);
+}
+.btn.flash { -webkit-filter: brightness(1.6); filter: brightness(1.6); }
 
 .empty { color: var(--muted); padding: 40px 16px; text-align: center; }
 
